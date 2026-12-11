@@ -17,8 +17,8 @@ boot('membres', 'Fiche membre', async () => {
 
   $('#fiche').innerHTML = `<div class="panel fiche">${avatar(M)}<div style="flex:1;min-width:220px"><h2>${esc(M.nom_prenoms)}</h2>
     <p style="margin:4px 0">${esc(M.matricule)} · ${badge(rl, rc)} ${M.baptise ? badge('Baptisé', 'ok') : ''} ${M.nouveau_converti ? badge('Nouveau converti', 'g') : ''} ${M.archive ? badge('Archivé', 'b') : ''}</p></div>
-    <div><a class="btn ghost" href="membres.html?edit=${M.id}">Modifier la fiche</a> <a class="btn" href="visites.html?membre=${M.id}">＋ Visite</a></div></div><div id="tabs"></div>`;
-  $('#tabs').innerHTML = [['inf', 'Informations'], ['pre', 'Présences aux cultes et cellules'], ['vis', `Visites (${V.length})`], ['bap', 'Parcours de baptême'], ['his', 'Historique et observations']].map(([k, l]) => `<section><h3 class="blk-t">${l}</h3><div id="pane-${k}"></div></section>`).join('');
+    <div><a class="btn ghost" href="membres.html?edit=${M.id}">Modifier la fiche</a> <a class="btn" href="visites.html?membre=${M.id}">＋ Action à mener</a></div></div><div id="tabs"></div>`;
+  $('#tabs').innerHTML = [['inf', 'Informations'], ['pre', 'Présences aux cultes et cellules'], ['vis', `Visites et appels (${V.length})`], ['bap', 'Parcours de baptême'], ['his', 'Historique et observations']].map(([k, l]) => `<section><h3 class="blk-t">${l}</h3><div id="pane-${k}"></div></section>`).join('');
   const kv = (l, v) => `<div><span>${l}</span>${v || '—'}</div>`;
   $('#pane-inf').innerHTML = `<div class="panel"><div class="kv">${kv('Sexe', M.sexe === 'M' ? 'Masculin' : M.sexe === 'F' ? 'Féminin' : '')}${kv('Date de naissance', M.date_naissance ? `${fmtDate(M.date_naissance)} (${age(M.date_naissance)} ans)` : '')}
     ${kv('Téléphone', M.telephone ? `${esc(M.telephone)} ${waLink(M.telephone) ? `<a href="${waLink(M.telephone)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}` : '')}${kv('Lieu d\'habitation', esc(M.lieu_habitation))}${kv('Lieu de travail', esc(M.lieu_travail))}
@@ -32,7 +32,7 @@ boot('membres', 'Fiche membre', async () => {
     <p>Dernière présence : <b>${fmtDate(a.last)}</b> · Sur ${P.fenetre_jours} jours : ${a.win.culte} culte(s) (seuil ${P.seuil_cultes}), ${a.win.cellule} cellule(s) (seuil ${P.seuil_cellules})</p>` +
     `<div class="panel">${table(['Date', 'Type', 'Réunion', 'Statut', 'Observation'], sorted.map(p => [fmtDate(p.reunions.date), p.reunions.type === 'culte' ? 'Culte' : 'Cellule', esc(p.reunions.titre || p.reunions.cellules?.nom || ''), badge(...ST[p.statut]), esc(p.observation || '')]), 'Aucune présence enregistrée.')}</div>`;
 
-  $('#pane-vis').innerHTML = `<div class="panel">${table(['Date', 'Motif', 'Lieu', 'Compte rendu', 'Besoins', 'Actions', 'Prochaine'], V.map(v => [fmtDate(v.date_visite), esc(v.motif || ''), esc(v.lieu || ''), esc(v.compte_rendu || ''), esc(v.besoins || ''), esc(v.actions || ''), fmtDate(v.prochaine_visite)]), 'Aucune visite enregistrée pour ce membre.')}</div>`;
+  $('#pane-vis').innerHTML = `<div class="panel">${table(['Date', 'Type', 'Motif', 'Lieu', 'Compte rendu', 'Besoins', 'Actions', 'Prochaine'], V.map(v => [fmtDate(v.date_visite), esc(v.type_action || 'Visite'), esc(v.motif || ''), esc(v.lieu || ''), esc(v.compte_rendu || ''), esc(v.besoins || ''), esc(v.actions || ''), fmtDate(v.prochaine_visite)]), 'Aucune visite ni appel enregistré pour ce membre.')}</div>`;
 
   const DEC = { selectionne: 'Sélectionné, en attente de validation', valide: 'Validé par le pastorat', ajourne: 'Ajourné', baptise: 'Baptisé' };
   $('#pane-bap').innerHTML = `<div class="panel"><div class="kv">${kv('Baptisé', M.baptise ? `Oui, le ${fmtDate(M.date_bapteme)}` : 'Non')}${kv('Décision', B ? DEC[B.statut] : (isRegular(a, P) && !M.baptise ? 'Candidat potentiel (règle de présence remplie)' : 'Pas encore candidat'))}

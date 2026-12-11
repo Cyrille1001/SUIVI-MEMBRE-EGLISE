@@ -8,8 +8,8 @@ et se recharge toute seule au retour de la connexion.
 
 ## Mise en route (une seule fois)
 1. Créer le projet Supabase du client (nouveau compte au nom du client).
-2. Supabase > SQL Editor : exécuter `sql/schema.sql`, puis `sql/02_roles.sql` (droits des rôles appliqués côté base), puis `sql/03_caisse.sql` (caisse).
-   Application déjà en service : exécuter seulement `sql/03_caisse.sql`.
+2. Supabase > SQL Editor : exécuter `sql/schema.sql`, puis `sql/02_roles.sql` (droits des rôles appliqués côté base), puis `sql/03_caisse.sql` (caisse), puis `sql/04_actions.sql` (action à mener : visite ou appel).
+   Application déjà en service : exécuter seulement `sql/03_caisse.sql` (si pas encore fait) puis `sql/04_actions.sql`.
 3. Authentication > Providers > Email : **désactiver « Confirm email »**.
 4. Project Settings > API : copier l'URL et la clé `anon` dans `js/config.js`.
 5. Authentication > Users > Add user : `admin@add-app.com` + mot de passe (« Auto confirm user » coché).

@@ -289,7 +289,7 @@ const ROLES = { admin: 'Administrateur', responsable: 'Responsable', serviteur: 
 const SUBS = {
   'Tableau de bord': "Vue d'ensemble de la vie des membres de la cellule de Belle Ville", 'Membres': 'Tous les membres, du premier contact à l\'intégration', 'Fiche membre': 'Toutes les informations du membre au même endroit',
   'Cultes et cellules': 'Créez un culte ou une cellule, pointez les présences, cliquez sur une date pour le détail', 'Synthèse par membre': 'Présences et absences de chacun, cultes et cellules séparés', 'Statistiques de participation': 'Effectifs et taux de présence',
-  'Cellules': 'Les groupes de maison et leurs responsables', 'Visites': 'Historique des visites effectuées', 'Membres à visiter': 'Membres absents à visiter et visites planifiées',
+  'Cellules': 'Les groupes de maison et leurs responsables', 'Visites': 'Historique des visites et des appels', 'Membres à visiter': 'Membres absents à visiter et visites planifiées',
   'Candidats au baptême': 'Membres réguliers prêts à être proposés', 'Suivi des baptêmes': 'Décisions après validation pastorale', 'Personnes baptisées': 'Registre des baptêmes',
   'Anniversaires': 'Par mois ou par semaine', 'Événements et programmes': 'Calendrier et comptes rendus', 'Caisse': "Quêtes, offrandes et dépenses de l'église", 'Rapports et statistiques': 'Bilans mensuels et annuels', 'Paramètres': 'Votre compte et les règles de suivi', 'Utilisateurs': 'Comptes et droits d\'accès', 'Importer des membres': 'Reprendre une liste existante (fichier CSV Excel)'
 };
