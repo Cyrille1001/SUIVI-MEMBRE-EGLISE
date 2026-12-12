@@ -278,8 +278,8 @@ async function loadCaisse(d1, d2) {
 const MENU = [
   ['Général', [['dashboard', 'Tableau de bord', 'home']]],
   ['Membres', [['membres', 'Liste des membres', 'users'], ['import', 'Importer des membres', 'upload', 'admin'], ['anniversaires', 'Anniversaires', 'gift']]],
-  ['Participation', [['presences', 'Cultes et cellules', 'check'], ['synthese', 'Synthèse par membre', 'list'], ['statistiques', 'Statistiques', 'chart'], ['cellules', 'Cellules', 'grid']]],
-  ['Suivi pastoral', [['a-visiter', 'À visiter', 'bell'], ['visites', 'Visites', 'pin']]],
+  ['Participation', [['presences', 'Cultes et cellules', 'check'], ['synthese', 'Synthèse par membre', 'list'], ['statistiques', 'Statistiques', 'chart'], ['cellules', 'Cellules', 'grid'], ['departements', 'Départements', 'users']]],
+  ['Suivi pastoral', [['a-visiter', 'À contacter', 'bell'], ['visites', 'Actions à mener', 'pin']]],
   ['Baptême', [['candidats-bapteme', 'Candidats', 'drop'], ['suivi-bapteme', 'Suivi et décisions', 'clock'], ['baptises', 'Personnes baptisées', 'award']]],
   ['Église', [['evenements', 'Événements', 'calendar'], ['rapports', 'Rapports', 'file']]],
   ['Finances', [['caisse', 'Caisse', 'wallet', 'resp']]],
@@ -289,7 +289,7 @@ const ROLES = { admin: 'Administrateur', responsable: 'Responsable', serviteur: 
 const SUBS = {
   'Tableau de bord': "Vue d'ensemble de la vie des membres de la cellule de Belle Ville", 'Membres': 'Tous les membres, du premier contact à l\'intégration', 'Fiche membre': 'Toutes les informations du membre au même endroit',
   'Cultes et cellules': 'Créez un culte ou une cellule, pointez les présences, cliquez sur une date pour le détail', 'Synthèse par membre': 'Présences et absences de chacun, cultes et cellules séparés', 'Statistiques de participation': 'Effectifs et taux de présence',
-  'Cellules': 'Les groupes de maison et leurs responsables', 'Visites': 'Historique des visites et des appels', 'Membres à visiter': 'Membres absents à visiter et visites planifiées',
+  'Cellules': 'Les groupes de maison et leurs responsables', 'Actions à mener': 'Historique des visites et des appels', 'Membres à contacter': 'Membres absents à contacter et actions planifiées', 'Départements': "Les services de l'église et leurs membres",
   'Candidats au baptême': 'Membres réguliers prêts à être proposés', 'Suivi des baptêmes': 'Décisions après validation pastorale', 'Personnes baptisées': 'Registre des baptêmes',
   'Anniversaires': 'Par mois ou par semaine', 'Événements et programmes': 'Calendrier et comptes rendus', 'Caisse': "Quêtes, offrandes et dépenses de l'église", 'Rapports et statistiques': 'Bilans mensuels et annuels', 'Paramètres': 'Votre compte et les règles de suivi', 'Utilisateurs': 'Comptes et droits d\'accès', 'Importer des membres': 'Reprendre une liste existante (fichier CSV Excel)'
 };

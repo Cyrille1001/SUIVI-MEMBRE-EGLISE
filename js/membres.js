@@ -1,7 +1,8 @@
-let MEMBRES = [], CELS = [];
+let MEMBRES = [], CELS = [], DEPS = [];
 boot('membres', 'Membres', async () => {
   await reload();
-  $('#q').oninput = $('#fs').onchange = $('#fb').onchange = render;
+  const dp = new URLSearchParams(location.search).get('departement'); if (dp && DEPS.some(d => d.id === dp)) { $('#fd').value = dp; render(); }     // lien depuis la page Départements
+  $('#q').oninput = $('#fs').onchange = $('#fb').onchange = $('#fd').onchange = render;
   $('#add').onclick = () => edit(); $('#exp').onclick = exportCSV;
   const e = new URLSearchParams(location.search).get('edit'); if (e === 'new') edit(); else if (e) edit(e);
 });
@@ -10,6 +11,10 @@ async function reload() {
   [MEMBRES, CELS] = await Promise.all([
     fetchAll(() => sb.from('membres').select('*').order('nom_prenoms').order('id')),
     fetchAll(() => sb.from('cellules').select('id,nom').order('nom'))]);
+  /* départements : si la table n'est pas installée, la liste reste vide et le choix n'est pas proposé */
+  DEPS = (await fetchAll(() => sb.from('departements').select('id,nom').order('nom')).catch(() => [])).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  const fd = $('#fd'), cur = fd.value; fd.innerHTML = '<option value="">Département : tous</option>' + DEPS.map(d => `<option value="${d.id}">${esc(d.nom)}</option>`).join('');
+  fd.value = DEPS.some(d => d.id === cur) ? cur : ''; fd.style.display = DEPS.length ? '' : 'none';
   render();
 }
 
@@ -18,28 +23,29 @@ function filtered() {
   return MEMBRES.filter(m =>
     (fs === 'tous' || (fs === 'archives') === !!m.archive) &&
     (!fb || (fb === 'oui') === !!m.baptise) &&
+    (!$('#fd').value || m.departement_id === $('#fd').value) &&
     (!q || [m.nom_prenoms, m.matricule, m.telephone, m.lieu_habitation, m.lieu_travail].join(' ').toLowerCase().includes(q)));
 }
 
 function exportCSV() {
-  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom])), L = filtered();
+  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom])), dn = Object.fromEntries(DEPS.map(d => [d.id, d.nom])), L = filtered();
   if (!L.length) return toast('Aucune fiche à exporter.', 'bad');
-  downloadCSV(`membres-${today()}.csv`, ['Matricule', 'Nom et prénoms', 'Sexe', 'Date de naissance', 'Téléphone', 'Habitation', 'Travail', 'Cellule', 'Intégration', 'Nouveau converti', 'Baptisé', 'Date du baptême'],
-    L.map(m => [m.matricule, m.nom_prenoms, m.sexe, fmtDate(m.date_naissance), m.telephone, m.lieu_habitation, m.lieu_travail, cn[m.cellule_id], fmtDate(m.date_integration), m.nouveau_converti ? 'Oui' : 'Non', m.baptise ? 'Oui' : 'Non', fmtDate(m.date_bapteme)]));
+  downloadCSV(`membres-${today()}.csv`, ['Matricule', 'Nom et prénoms', 'Sexe', 'Date de naissance', 'Téléphone', 'Habitation', 'Travail', 'Cellule', 'Département', 'Intégration', 'Nouveau converti', 'Baptisé', 'Date du baptême'],
+    L.map(m => [m.matricule, m.nom_prenoms, m.sexe, fmtDate(m.date_naissance), m.telephone, m.lieu_habitation, m.lieu_travail, cn[m.cellule_id], dn[m.departement_id], fmtDate(m.date_integration), m.nouveau_converti ? 'Oui' : 'Non', m.baptise ? 'Oui' : 'Non', fmtDate(m.date_bapteme)]));
   toast(`${L.length} fiche(s) exportée(s).`);
 }
 
 function render() {
   const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value, fb = $('#fb').value;
-  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom]));
+  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom])), dn = Object.fromEntries(DEPS.map(d => [d.id, d.nom]));
   const rows = filtered()
     .map(m => [
       `<div class="who">${avatar(m)}<div>${lienMembre(m)}<br><small>${esc(m.matricule)}</small></div></div>`,
-      m.sexe || '—', esc(m.telephone || '—'), esc(m.lieu_habitation || '—'), esc(cn[m.cellule_id] || '—'),
+      m.sexe || '—', esc(m.telephone || '—'), esc(m.lieu_habitation || '—'), esc(cn[m.cellule_id] || '—'), esc(dn[m.departement_id] || '—'),
       [m.baptise ? badge('Baptisé', 'ok') : '', m.nouveau_converti ? badge('Nouveau converti', 'g') : '', m.archive ? badge('Archivé', 'b') : ''].join(' '),
       `<button class="btn sm ghost" onclick="edit('${m.id}')">Modifier</button><button class="btn sm ghost" onclick="histo('${m.id}')">Historique</button>` +
       (isResp() ? `<button class="btn sm ${m.archive ? '' : 'red'}" onclick="archive('${m.id}',${!m.archive})">${m.archive ? 'Restaurer' : 'Archiver'}</button>` : '')]);
-  $('#list').innerHTML = `<p style="margin:0 0 8px;color:var(--mut)">${rows.length} fiche(s)</p>` + table(['Membre', 'Sexe', 'Téléphone', 'Habitation', 'Cellule', 'Statut', 'Actions'], rows, 'Aucun membre trouvé.');
+  $('#list').innerHTML = `<p style="margin:0 0 8px;color:var(--mut)">${rows.length} fiche(s)</p>` + table(['Membre', 'Sexe', 'Téléphone', 'Habitation', 'Cellule', 'Département', 'Statut', 'Actions'], rows, 'Aucun membre trouvé.');
 }
 
 let PHOTO = null;
@@ -56,7 +62,8 @@ function edit(id) {
       <label class="f"><span>Date d'intégration à l'église</span><input type="date" name="date_integration"></label>
       <label class="f"><span>Lieu d'habitation</span><input name="lieu_habitation"></label>
       <label class="f"><span>Lieu de travail</span><input name="lieu_travail"></label>
-      <label class="f full"><span>Cellule</span><select name="cellule_id"><option value="">Aucune</option>${CELS.map(c => `<option value="${c.id}">${esc(c.nom)}</option>`).join('')}</select></label>
+      <label class="f"><span>Cellule</span><select name="cellule_id"><option value="">Aucune</option>${CELS.map(c => `<option value="${c.id}">${esc(c.nom)}</option>`).join('')}</select></label>
+      ${DEPS.length ? `<label class="f"><span>Département</span><select name="departement_id"><option value="">Aucun</option>${DEPS.map(d => `<option value="${d.id}">${esc(d.nom)}</option>`).join('')}</select></label>` : ''}
       <label class="f chk"><input type="checkbox" name="nouveau_converti"> Nouveau converti</label>
       <label class="f chk"><input type="checkbox" name="souhaite_membre"> Souhaite devenir membre de l'église</label>
       <label class="f chk"><input type="checkbox" name="baptise" id="bp"> Est baptisé</label>

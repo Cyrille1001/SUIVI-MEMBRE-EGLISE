@@ -8,8 +8,8 @@ et se recharge toute seule au retour de la connexion.
 
 ## Mise en route (une seule fois)
 1. Créer le projet Supabase du client (nouveau compte au nom du client).
-2. Supabase > SQL Editor : exécuter `sql/schema.sql`, puis `sql/02_roles.sql` (droits des rôles appliqués côté base), puis `sql/03_caisse.sql` (caisse), puis `sql/04_actions.sql` (action à mener : visite ou appel).
-   Application déjà en service : exécuter seulement `sql/03_caisse.sql` (si pas encore fait) puis `sql/04_actions.sql`.
+2. Supabase > SQL Editor : exécuter `sql/schema.sql`, puis `sql/02_roles.sql` (droits des rôles appliqués côté base), puis `sql/03_caisse.sql` (caisse), puis `sql/04_actions.sql` (action à mener : visite ou appel), puis `sql/05_departements.sql` (départements).
+   Application déjà en service : exécuter seulement les scripts pas encore exécutés (`03`, `04`, `05`).
 3. Authentication > Providers > Email : **désactiver « Confirm email »**.
 4. Project Settings > API : copier l'URL et la clé `anon` dans `js/config.js`.
 5. Authentication > Users > Add user : `admin@add-app.com` + mot de passe (« Auto confirm user » coché).
@@ -45,3 +45,7 @@ et se recharge toute seule au retour de la connexion.
 - Chaque ligne garde le nom de la personne qui l'a saisie (et de celle qui l'a modifiée).
 - Catégories et occasions : listes `CAT` et `OCCASIONS` en haut de `js/caisse.js`. Devise : ligne `devise` de la table `parametres` (FCFA par défaut).
 - Le solde en caisse apparaît aussi sur le tableau de bord, et une section « Caisse » figure dans les rapports mensuel et annuel, pour les responsables et l'administrateur seulement. Si `sql/03_caisse.sql` n'est pas installé, ces deux pages restent comme avant.
+
+## Départements
+- Menu « Départements » (après « Cellules ») : ADN, Chantre, Portier (service d'accueil), Évangélisation, Gestion de culte, Caissier(e), Cellule d'appel. On peut en ajouter, renommer ou supprimer (suppression : responsables).
+- À l'enregistrement d'un membre, on choisit un département (facultatif, un seul par membre). La liste des membres se filtre par département et l'export Excel l'inclut.

@@ -2,18 +2,19 @@ boot('membres', 'Fiche membre', async () => {
   const id = new URLSearchParams(location.search).get('id');
   if (!id) return location.href = 'membres.html';
   const P = await getParam();
-  const [m, pres, vis, bap, his, cel] = await Promise.all([
+  const [m, pres, vis, bap, his, cel, dep] = await Promise.all([
     sb.from('membres').select('*').eq('id', id).single(),
     fetchAll(() => sb.from('presences').select('statut,observation,reunions(date,type,titre,cellules(nom))').eq('membre_id', id).order('id')),
     sb.from('visites').select('*').eq('membre_id', id).order('date_visite', { ascending: false }),
     sb.from('baptemes').select('*').eq('membre_id', id).maybeSingle(),
     sb.from('historique').select('*').eq('membre_id', id).order('created_at', { ascending: false }),
-    sb.from('cellules').select('id,nom')]);
+    sb.from('cellules').select('id,nom'),
+    sb.from('departements').select('id,nom')]);
   if (m.error) throw m.error;
   const M = m.data, V = vis.data || [], B = bap.data, H = his.data || [];
   const a = computeAttendance(pres.map(p => ({ ...p, membre_id: id })), P)[id] || emptyAtt();
   const [rl, rc] = regStatus(a, P);
-  const cellule = (cel.data || []).find(c => c.id === M.cellule_id);
+  const cellule = (cel.data || []).find(c => c.id === M.cellule_id), departement = (dep.data || []).find(d => d.id === M.departement_id);
 
   $('#fiche').innerHTML = `<div class="panel fiche">${avatar(M)}<div style="flex:1;min-width:220px"><h2>${esc(M.nom_prenoms)}</h2>
     <p style="margin:4px 0">${esc(M.matricule)} · ${badge(rl, rc)} ${M.baptise ? badge('Baptisé', 'ok') : ''} ${M.nouveau_converti ? badge('Nouveau converti', 'g') : ''} ${M.archive ? badge('Archivé', 'b') : ''}</p></div>
@@ -22,7 +23,7 @@ boot('membres', 'Fiche membre', async () => {
   const kv = (l, v) => `<div><span>${l}</span>${v || '—'}</div>`;
   $('#pane-inf').innerHTML = `<div class="panel"><div class="kv">${kv('Sexe', M.sexe === 'M' ? 'Masculin' : M.sexe === 'F' ? 'Féminin' : '')}${kv('Date de naissance', M.date_naissance ? `${fmtDate(M.date_naissance)} (${age(M.date_naissance)} ans)` : '')}
     ${kv('Téléphone', M.telephone ? `${esc(M.telephone)} ${waLink(M.telephone) ? `<a href="${waLink(M.telephone)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}` : '')}${kv('Lieu d\'habitation', esc(M.lieu_habitation))}${kv('Lieu de travail', esc(M.lieu_travail))}
-    ${kv('Cellule', esc(cellule?.nom))}${kv('Date d\'intégration', fmtDate(M.date_integration))}${kv('Souhaite devenir membre', M.souhaite_membre ? 'Oui' : 'Non')}
+    ${kv('Cellule', esc(cellule?.nom))}${kv('Département', esc(departement?.nom))}${kv('Date d\'intégration', fmtDate(M.date_integration))}${kv('Souhaite devenir membre', M.souhaite_membre ? 'Oui' : 'Non')}
     ${kv('Consentement données et photo', M.consentement ? `Oui (le ${fmtDate(M.consentement_date)})` : 'Non enregistré')}</div></div>`;
 
   const sorted = [...pres].filter(p => p.reunions).sort((x, y) => y.reunions.date.localeCompare(x.reunions.date));

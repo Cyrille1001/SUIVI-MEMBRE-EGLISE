@@ -2,7 +2,7 @@ let MEM = [], VIS = [];
 const TYPES = ['Visite', 'Par appel'];
 const typeBadge = t => t === 'Par appel' ? badge('Par appel', 'g') : badge('Visite', 'ok');
 const MOTIFS = ['Maladie', 'Absence prolongée', 'Difficultés familiales', 'Encouragement spirituel', 'Prise de nouvelles', 'Nouveau membre', 'Autre'];
-boot('visites', 'Visites', async () => {
+boot('visites', 'Actions à mener', async () => {
   await load(); draw(); $('#add').onclick = () => edit();
   const m = new URLSearchParams(location.search).get('membre'); if (m) edit(null, m);
 });
