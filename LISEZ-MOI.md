@@ -47,5 +47,5 @@ et se recharge toute seule au retour de la connexion.
 - Le solde en caisse apparaît aussi sur le tableau de bord, et une section « Caisse » figure dans les rapports mensuel et annuel, pour les responsables et l'administrateur seulement. Si `sql/03_caisse.sql` n'est pas installé, ces deux pages restent comme avant.
 
 ## Départements
-- Menu « Départements » (après « Cellules ») : ADN, Chantre, Portier (service d'accueil), Évangélisation, Gestion de culte, Caissier(e), Cellule d'appel. On peut en ajouter, renommer ou supprimer (suppression : responsables).
+- Menu « Départements » (après « Cellules ») : ADN, Chantre, Portier (service d'accueil), Évangélisation, Gestion de culte, Caissier(e), Cellule d'appel. Tableau : Département, Responsable, Membres, Actions. Actions : Ajouter (cocher un ou plusieurs membres, avec recherche), Voir les membres (avec « Retirer »), Modifier (nom, responsable), Supprimer (responsables).
 - À l'enregistrement d'un membre, on choisit un département (facultatif, un seul par membre). La liste des membres se filtre par département et l'export Excel l'inclut.

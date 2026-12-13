@@ -3,7 +3,9 @@
 create table if not exists departements(
   id uuid primary key default gen_random_uuid(),
   nom text not null,
+  responsable text,
   created_at timestamptz default now());
+alter table departements add column if not exists responsable text;
 create unique index if not exists departements_nom_idx on departements (lower(nom));
 alter table membres add column if not exists departement_id uuid references departements(id) on delete set null;
 
